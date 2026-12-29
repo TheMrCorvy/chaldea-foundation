@@ -235,25 +235,24 @@ const useControls = ({
         resetControlsTimeout();
     };
 
-    // Handle progress bar change
+    // The slider is absolute, while the video element counts from the last start.
     const handleProgressChange = (value: number | number[]) => {
-        const newTime = Array.isArray(value) ? value[0] : value;
-
-        if (videoRef.current) {
-            setIsSliding(true);
-            videoRef.current.currentTime = newTime;
-            setCurrentTime(newTime);
-        }
+        setIsSliding(true);
+        setCurrentTime(Array.isArray(value) ? value[0] : value);
     };
 
-    const handleCommitProgressChange = () => {
-        // If the user was watching when they sought, resume automatically when ready.
-        const wasPlaying = isPlaying;
-        if (videoRef.current) {
-            setIsSliding(false);
-            setStart(currentTime);
-            setIsLoading(true);
-            seekShouldPlayRef.current = wasPlaying;
+    const handleCommitProgressChange = (value: number | number[]) => {
+        const newTime = Array.isArray(value) ? value[0] : value;
+        setIsSliding(false);
+        setCurrentTime(newTime);
+        setIsLoading(true);
+        seekShouldPlayRef.current = isPlaying;
+
+        if (newTime === start) {
+            // React won't reload the stream when its URL stays the same.
+            videoRef.current?.load();
+        } else {
+            setStart(newTime);
         }
     };
 

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface UseCastProps {
     videoSrc: string;
     subtitleSrc?: string;
+    reloadOnCast?: boolean;
     metadata?: {
         subsLabel: string;
         subsLanguage: string;
@@ -109,7 +110,12 @@ const getMediaConfig = (src: string) => {
     };
 };
 
-export const useCast = ({ videoSrc, subtitleSrc, metadata }: UseCastProps) => {
+export const useCast = ({
+    videoSrc,
+    subtitleSrc,
+    metadata,
+    reloadOnCast = false,
+}: UseCastProps) => {
     const [castReady, setCastReady] = useState(false);
     const [casting, setCasting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -225,9 +231,11 @@ export const useCast = ({ videoSrc, subtitleSrc, metadata }: UseCastProps) => {
 
             if (!session) return;
 
-            const mediaSession = session.getMediaSession();
-
-            if (mediaSession && remoteControllerRef.current) {
+            if (
+                !reloadOnCast &&
+                session.getMediaSession() &&
+                remoteControllerRef.current
+            ) {
                 remoteControllerRef.current.playOrPause();
                 return;
             }
@@ -238,7 +246,7 @@ export const useCast = ({ videoSrc, subtitleSrc, metadata }: UseCastProps) => {
         } finally {
             setCasting(false);
         }
-    }, [loadMedia]);
+    }, [loadMedia, reloadOnCast]);
 
     return {
         castReady,

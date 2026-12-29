@@ -39,6 +39,8 @@ const CastToTvSelector: FC<CastToTvSelectorProps> = ({
     subtitleSrcUrl,
 }) => {
     const [mode, setMode] = useState<CastMode>("legacy");
+    const isDirectMp4 = mode === "legacy";
+    const startSeconds = Number.isFinite(start) && start > 0 ? start : 0;
 
     const baseParams = `parentDirectory=${encodeURIComponent(
         parentDirectory
@@ -50,7 +52,7 @@ const CastToTvSelector: FC<CastToTvSelectorProps> = ({
 
     const videoSrcPlaylist = `${nasBaseUrl}${NasApiRoutes.V3_PLAYLIST}?${baseParams}`;
     const videoSrcMaster = `${nasBaseUrl}${NasApiRoutes.V3_MASTER}?${baseParams}`;
-    const videoSrcV2 = `${nasBaseUrl}${NasApiRoutes.V2_STREAM_MEDIA}?${baseParams}&start=${start}`;
+    const videoSrcV2 = `${nasBaseUrl}${NasApiRoutes.V2_STREAM_MEDIA}?${baseParams}&start=${startSeconds}`;
 
     const filePath = parentDirectory + "/" + fileName + "." + fileType;
     const realUrl = NasApiRoutes.STREAM_MEDIA;
@@ -80,8 +82,12 @@ const CastToTvSelector: FC<CastToTvSelectorProps> = ({
               })()
             : undefined;
 
-    const subtitleSrc =
-        (subtitleSrcUrl && subtitleSrcUrl(subtitleIndex)) || undefined;
+    const subtitleSrc = subtitleSrcUrl?.(subtitleIndex) || undefined;
+    // Direct MP4 starts a new timeline at zero for both media and captions.
+    const castSubtitleSrc =
+        isDirectMp4 && subtitleSrc && startSeconds > 0
+            ? `${subtitleSrc}&start=${startSeconds}`
+            : subtitleSrc;
 
     const activeVideoSrc =
         mode === "playlist"
@@ -107,8 +113,9 @@ const CastToTvSelector: FC<CastToTvSelectorProps> = ({
 
             <CastToTv
                 videoSrc={activeVideoSrc}
-                subtitleSrc={subtitleSrc}
+                subtitleSrc={castSubtitleSrc}
                 metadata={metadata}
+                reloadOnCast={isDirectMp4}
             />
         </Stack>
     );

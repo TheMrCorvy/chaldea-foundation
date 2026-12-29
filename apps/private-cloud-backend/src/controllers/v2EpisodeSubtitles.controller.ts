@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { logData } from '@salvatore.hakase/log-data';
+import shiftWebVtt from '../utils/shiftWebVtt';
 import verifyPaths from '../utils/verifyPaths';
 import fs from 'fs';
 
@@ -72,7 +73,7 @@ const v2EpisodeSubtitlesController = (req: Request, res: Response): void => {
             'Access-Control-Allow-Credentials': 'true',
             'Cache-Control': 'public, max-age=31536000, immutable',
         })
-        .send(vtt);
+        .send(shiftWebVtt(vtt, Number(req.query.start)));
 };
 
 export default v2EpisodeSubtitlesController;

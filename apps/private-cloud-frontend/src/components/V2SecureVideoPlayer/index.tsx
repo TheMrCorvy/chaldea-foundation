@@ -225,8 +225,8 @@ const V2SecureVideoPlayer: FC<V2SecureVideoPlayerProps> = ({
                                     onChange={(e, value) => {
                                         handleProgressChange(value);
                                     }}
-                                    onChangeCommitted={
-                                        handleCommitProgressChange
+                                    onChangeCommitted={(_, value) =>
+                                        handleCommitProgressChange(value)
                                     }
                                     min={0}
                                     max={duration || 0}
